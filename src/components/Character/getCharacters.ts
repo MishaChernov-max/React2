@@ -9,6 +9,7 @@ export async function getCharacters(
     params: {
       page,
       name,
+      signal,
     },
   });
 }
