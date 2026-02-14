@@ -1,35 +1,59 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { useState } from "react";
+import "./App.css";
+import { Characters } from "./components/Character/Characters";
+import type { TCharacter } from "./components/Character/types";
+import { Header } from "./components/Header/Header";
+import { usePagination } from "./hooks/usePagination";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [characterInfo, setCharacterInfo] = useState<TCharacter | null>(null);
+  const [value, setValue] = useState<string>("");
+
+  const { data, quantity, currentPage, isLoading, error, setCurrentPage } =
+    usePagination(value);
+
+  const onChange = (value: string) => {
+    setValue(value);
+    setCharacterInfo(null);
+  };
+
+  const handleClickPrev = () => {
+    setCurrentPage((prev) => Math.max(1, prev - 1));
+  };
+
+  const handleClickNext = () => {
+    setCurrentPage((prev) => Math.min(quantity, prev + 1));
+  };
+
+  if (isLoading) {
+    return <div>Идет загрузка...</div>;
+  }
+
+  if (error) {
+    return <div>{error}</div>;
+  }
+
+  if (!data || data.length === 0) {
+    return <div>Персонажей нету</div>;
+  }
 
   return (
     <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
+      <Header
+        value={value}
+        onChange={onChange}
+        handleClickNext={handleClickNext}
+        handleClickPrev={handleClickPrev}
+        currentPage={currentPage}
+        total={quantity}
+      />
+      <Characters
+        characters={data}
+        characterInfo={characterInfo}
+        setCharacterInfo={setCharacterInfo}
+      />
     </>
-  )
+  );
 }
 
-export default App
+export default App;
